@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
-import { SIMULATION_CONFIG } from '../constants';
 import { useAppContext } from '../context/AppContext';
 
 /**
- * Controlled local queue progression hook for MVP demonstration.
- * Advances the active ticket position on a predictable interval unless paused.
+ * Consumer hook exposing the global controlled queue simulation state and controls.
+ * The single interval timer lives in AppProvider so position updates stay synchronized
+ * across Home and My Queue without duplicate timers.
  */
 export function useQueueSimulation() {
   const {
@@ -15,20 +14,6 @@ export function useQueueSimulation() {
   } = useAppContext();
 
   const hasActiveTicket = Boolean(activeTicket);
-
-  useEffect(() => {
-    if (!hasActiveTicket || isSimulationPaused) {
-      return undefined;
-    }
-
-    const intervalId = setInterval(() => {
-      stepQueueSimulation();
-    }, SIMULATION_CONFIG.STEP_INTERVAL_MS);
-
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [hasActiveTicket, isSimulationPaused, stepQueueSimulation]);
 
   return {
     isSimulationActive: hasActiveTicket && !isSimulationPaused,

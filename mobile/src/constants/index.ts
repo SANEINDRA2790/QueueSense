@@ -51,6 +51,7 @@ export const STORAGE_KEYS = {
   BOOKING_HISTORY: '@queuesense/booking_history_v1',
   USER_PROFILE: '@queuesense/user_profile_v1',
   HAS_COMPLETED_ONBOARDING: '@queuesense/onboarding_done_v1',
+  SIMULATION_PAUSED: '@queuesense/simulation_paused_v1',
 } as const;
 
 export const SIMULATION_CONFIG = {

@@ -1,13 +1,20 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export const storageService = {
-  async getItem<T>(key: string): Promise<T | null> {
+  async getItem<T>(
+    key: string,
+    validator?: (value: unknown) => value is T,
+  ): Promise<T | null> {
     try {
       const raw = await AsyncStorage.getItem(key);
       if (raw === null) {
         return null;
       }
-      return JSON.parse(raw) as T;
+      const parsed: unknown = JSON.parse(raw);
+      if (validator && !validator(parsed)) {
+        return null;
+      }
+      return parsed as T;
     } catch {
       return null;
     }

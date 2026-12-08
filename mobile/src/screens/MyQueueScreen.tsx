@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import { FastForward, Pause, Play, Ticket } from 'lucide-react-native';
+import {
+  CheckCircle2,
+  FastForward,
+  Pause,
+  Play,
+  Ticket,
+} from 'lucide-react-native';
 import {
   EmptyState,
   PrimaryButton,
@@ -17,7 +23,12 @@ import { formatTimeOfDay } from '../utils/formatters';
 type Props = BottomTabScreenProps<MainTabParamList, 'MyQueueTab'>;
 
 export function MyQueueScreen({ navigation }: Props) {
-  const { activeTicket, cancelActiveQueue } = useAppContext();
+  const {
+    activeTicket,
+    lastCompletedBooking,
+    cancelActiveQueue,
+    dismissCompletedBooking,
+  } = useAppContext();
   const {
     isSimulationActive,
     isSimulationPaused,
@@ -64,19 +75,49 @@ export function MyQueueScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.emptyWrapper}>
-          <EmptyState
-            icon={<Ticket size={28} color={colors.accent} strokeWidth={1.8} />}
-            title="No active queue ticket"
-            description="Browse nearby providers and join a virtual queue to track your position in real time."
-            actionLabel="Explore Services"
-            onAction={() =>
-              navigation.navigate('ExploreTab', { screen: 'ExploreMain' })
-            }
-          />
+          {lastCompletedBooking ? (
+            <EmptyState
+              icon={
+                <CheckCircle2
+                  size={28}
+                  color={colors.success}
+                  strokeWidth={2}
+                />
+              }
+              title={`Ticket ${lastCompletedBooking.ticketNumber} Completed`}
+              description={`Your simulated service at ${lastCompletedBooking.businessName} (${lastCompletedBooking.serviceName}) has been recorded in Activity.`}
+              actionLabel="View in Activity"
+              onAction={() => {
+                dismissCompletedBooking();
+                navigation.navigate('ActivityTab');
+              }}
+            />
+          ) : (
+            <EmptyState
+              icon={<Ticket size={28} color={colors.accent} strokeWidth={1.8} />}
+              title="No active queue ticket"
+              description="Browse nearby providers and join a virtual queue to track your position in real time."
+              actionLabel="Explore Services"
+              onAction={() =>
+                navigation.navigate('ExploreTab', { screen: 'ExploreMain' })
+              }
+            />
+          )}
 
           <PrimaryButton
-            title="View Activity History"
-            onPress={() => navigation.navigate('ActivityTab')}
+            title={
+              lastCompletedBooking
+                ? 'Browse More Providers'
+                : 'View Activity History'
+            }
+            onPress={() => {
+              if (lastCompletedBooking) {
+                dismissCompletedBooking();
+                navigation.navigate('ExploreTab', { screen: 'ExploreMain' });
+              } else {
+                navigation.navigate('ActivityTab');
+              }
+            }}
             variant="outline"
             size="md"
             fullWidth
@@ -84,9 +125,10 @@ export function MyQueueScreen({ navigation }: Props) {
 
           <PrimaryButton
             title="Return to Home"
-            onPress={() =>
-              navigation.navigate('HomeTab', { screen: 'HomeMain' })
-            }
+            onPress={() => {
+              dismissCompletedBooking();
+              navigation.navigate('HomeTab', { screen: 'HomeMain' });
+            }}
             variant="ghost"
             size="md"
             fullWidth

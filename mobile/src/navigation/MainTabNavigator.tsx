@@ -9,12 +9,13 @@ import {
   Ticket,
   User as UserIcon,
 } from 'lucide-react-native';
+import { ActivityScreen } from '../screens/ActivityScreen';
 import { ExploreScreen } from '../screens/ExploreScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { JoinQueueScreen } from '../screens/JoinQueueScreen';
 import { MyQueueScreen } from '../screens/MyQueueScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
 import { ServiceDetailsScreen } from '../screens/ServiceDetailsScreen';
-import { StagePlaceholder } from '../screens/StagePlaceholder';
 import { colors, typography } from '../theme';
 import {
   ExploreStackParamList,
@@ -25,24 +26,6 @@ import {
 const HomeStack = createNativeStackNavigator<HomeStackParamList>();
 const ExploreStack = createNativeStackNavigator<ExploreStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
-
-function ActivityPlaceholderScreen() {
-  return (
-    <StagePlaceholder
-      title="Activity"
-      subtitle="Completed and cancelled queue booking history will be built in Stage 6."
-    />
-  );
-}
-
-function ProfilePlaceholderScreen() {
-  return (
-    <StagePlaceholder
-      title="Profile"
-      subtitle="Account details, notification preferences, and support will be built in Stage 6."
-    />
-  );
-}
 
 function HomeStackNavigator() {
   return (
@@ -142,7 +125,7 @@ export function MainTabNavigator() {
       />
       <Tab.Screen
         name="ActivityTab"
-        component={ActivityPlaceholderScreen}
+        component={ActivityScreen}
         options={{
           title: 'Activity',
           tabBarIcon: renderActivityIcon,
@@ -150,7 +133,7 @@ export function MainTabNavigator() {
       />
       <Tab.Screen
         name="ProfileTab"
-        component={ProfilePlaceholderScreen}
+        component={ProfileScreen}
         options={{
           title: 'Profile',
           tabBarIcon: renderProfileIcon,
